@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<!-- ===== APLICATIVO RESPONSIVO PARA MOBILE E DESKTOP ===== -->
+<!-- Versão otimizada para celular com melhor UX, acessibilidade e performance mobile. -->
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <!-- VIEWPORT: Essencial para celulares - garante que a página se adapta ao tamanho da tela -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <!-- META para prevenir zoom automático em inputs em iOS -->
+  <meta name="format-detection" content="telephone=no">
+  <!-- META para cor na barra de status em Android -->
+  <meta name="theme-color" content="#2c3e50">
+  
+  <title>Catálogo - React Mobile</title>
+  <link rel="icon" href="data:,">
+  
+  <style>
+    /* ===== VARIÁVEIS DE TEMA ===== */
+    :root {
+      --accent: #2c3e50;
+      --accent-light: #34495e;
+      --muted: #7f8c8d;
+      --bg: #ecf0f1;
+      --border: #bdc3c7;
+      --success: #27ae60;
+      --warning: #e67e22;
+      --danger: #e74c3c;
+      
+      /* Tamanhos responsivos */
+      --navbar-height: 60px;
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 1rem;
+      --spacing-md: 1.5rem;
+      --spacing-lg: 2rem;
+    }
+    
+    /* ===== RESET GLOBAL ===== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent; /* Remove destaque ao tocar em iOS */
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: #222;
+      background: #fff;
+      overflow-x: hidden; /* Previne scroll horizontal */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* ===== NAVBAR (Barra Fixa no Topo) ===== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--navbar-height);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--spacing-sm);
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      
+      /* Suporte para iPhone X+ com notch */
+      padding-right: max(var(--spacing-sm), env(safe-area-inset-right));
+      padding-left: max(var(--spacing-sm), env(safe-area-inset-left));
+    }
+    
+    /* ===== NAV-LEFT: Logo + Filtros ===== */
+    .nav-left {
+      display: flex;
+      gap: var(--spacing-xs);
+      align-items: center;
+      min-width: 0; /* Permite que overflow funcione */
+      flex: 1;
+    }
+    
+    .nav-left h1 {
+      font-size: 1rem;
+      margin: 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    
+    /* ===== FILTROS: Botões de Categoria (Scroll Horizontal em Mobile) ===== */
+    .filters {
+      display: flex;
+      gap: var(--spacing-xs);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch; /* Scroll suave em iOS */
+      padding: 0 var(--spacing-xs);
+      margin: 0 -8px;
+      scroll-behavior: smooth;
+      /* Hide scrollbar but keep functionality */
+      scrollbar-width: none;
+    }
+    
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+    
+    /* ===== BOTÕES DE FILTRO ===== */
+    .filters button {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      -webkit-user-select: none;
+      user-select: none;
+      
+      /* Touch feedback */
+      :active {
+        transform: scale(0.95);
+      }
+      
+    }
+    
+    .filters button:active {
+      transform: scale(0.95);
+    }
+    
+    .filters button.active {
+      background: var(--warning);
+      border-color: var(--warning);
+      font-weight: bold;
+    }
+    
+    .filters button:focus {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    
+    /* ===== BOTÃO CARRINHO ===== */
+    .cart-btn {
+      background: var(--warning);
+      color: #fff;
+      border: none;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      
+      /* Fácil de tocar em celular (min 44x44px) */
+      min-height: 44px;
+      min-width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .cart-btn:active {
+      background: #d35400;
+      transform: scale(0.95);
+    }
+    
+    .cart-btn:focus {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    
+    /* ===== MAIN (Conteúdo Principal) ===== */
+    main {
+      padding: calc(var(--navbar-height) + var(--spacing-md)) var(--spacing-sm) var(--spacing-md);
+      padding-top: max(calc(var(--navbar-height) + var(--spacing-md)), calc(env(safe-area-inset-top) + 80px));
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    /* ===== SEARCH BAR (Barra de Pesquisa) ===== */
+    .search-container {
+      margin-bottom: var(--spacing-md);
+      display: flex;
+      gap: var(--spacing-xs);
+      align-items: center;
+    }
+    
+    .search-container input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      
+      /* iOS: Previne zoom automático em inputs */
+      font-size: 16px;
+      
+      /* Feedback visual */
+      transition: border-color 0.2s ease;
+    }
+    
+    .search-container input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+    }
+    
+    .search-container input::placeholder {
+      color: var(--muted);
+    }
+    
+    /* ===== GRID DE PRODUTOS ===== */
+    .grid {
+      display: grid;
+      gap: var(--spacing-sm);
+      /* Responsivo: 2 colunas em mobile, 3 em tablets, 4+ em desktop */
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+    
+    @media (min-width: 480px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      }
+    }
+    
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      }
+    }
+    
+    /* ===== CARD DO PRODUTO ===== */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      /* Touch feedback */
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    
+    .card:active {
+      transform: scale(0.98);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    
+    /* ===== IMAGEM DO CARD ===== */
+    .card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      background: var(--bg);
+      display: block;
+    }
+    
+    /* ===== INFORMAÇÕES DO CARD ===== */
+    .card .info {
+      padding: var(--spacing-xs);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .card h3 {
+      margin: 0 0 0.25rem;
+      font-size: 0.9rem;
+      line-height: 1.3;
+      color: var(--accent);
+    }
+    
+    .card .desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin: 0.25rem 0;
+      line-height: 1.2;
+      flex: 1;
+    }
+    
+    /* ===== PREÇO ===== */
+    .price {
+      margin-top: auto;
+      font-weight: 700;
+      color: var(--success);
+      font-size: 0.95rem;
+    }
+    
+    /* ===== BOTÕES DO CARD ===== */
+    .row {
+      display: flex;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-xs);
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      
+      /* Fácil de tocar em celular */
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      /* Suporte a hover e touch */
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    
+    .btn:active {
+      background: var(--bg);
+      transform: scale(0.95);
+    }
+    
+    .btn:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    
+    .btn-primary {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    
+    .btn-primary:active {
+      background: #229954;
+    }
+    
+    /* ===== MODAL (Detalhes do Produto) ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      
+      /* Scroll em mobile */
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      
+      /* Padding para safe area em notch devices */
+      padding: max(var(--spacing-sm), env(safe-area-inset-top)) var(--spacing-sm) var(--spacing-sm);
+    }
+    
+    .modal.active {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .modal-content {
+      background: #fff;
+      border-radius: 16px;
+      padding: var(--spacing-md);
+      max-width: 500px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      animation: slideInUp 0.3s ease;
+    }
+    
+    @keyframes slideInUp {
+      from {
+        transform: translateY(30px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .modal-content {
+        border-radius: 20px 20px 0 0;
+        max-height: 90vh;
+        padding: var(--spacing-md) var(--spacing-sm);
+      }
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    .modal-header h2 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 1.3rem;
+    }
+    
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+    
+    .close-btn:active {
+      background: var(--bg);
+    }
+    
+    .close-btn:focus {
+      outline: 2px solid var(--accent);
+    }
+    
+    .modal-image {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: var(--spacing-md);
+      background: var(--bg);
+      display: block;
+    }
+    
+    @media (max-width: 480px) {
+      .modal-image {
+        height: 200px;
+        margin-bottom: var(--spacing-sm);
+      }
+    }
+    
+    /* ===== CARRINHO ===== */
+    .cart {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      bottom: 0;
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+      transition: right 0.3s ease;
+      
+      /* Safe area em notch devices */
+      padding-top: max(var(--spacing-sm), env(safe-area-inset-top));
+      padding-right: max(var(--spacing-sm), env(safe-area-inset-right));
+      padding-bottom: max(var(--spacing-sm), env(safe-area-inset-bottom));
+      padding-left: var(--spacing-sm);
+    }
+    
+    .cart.open {
+      right: 0;
+    }
+    
+    @media (max-width: 600px) {
+      .cart {
+        max-width: 100%;
+        right: -100%;
+      }
+    }
+    
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: var(--spacing-sm);
+    }
+    
+    .cart-header h3 {
+      margin: 0;
+      color: var(--accent);
+    }
+    
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .cart-item {
+      display: flex;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm);
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    
+    .cart-item img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    
+    .cart-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .cart-item-info h4 {
+      margin: 0 0 0.25rem;
+      font-size: 0.9rem;
+      color: var(--accent);
+      word-break: break-word;
+    }
+    
+    .cart-item-qty {
+      display: flex;
+      gap: var(--spacing-xs);
+      align-items: center;
+      margin: 0.5rem 0;
+    }
+    
+    .cart-item-qty button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--accent);
+    }
+    
+    .cart-item-qty input {
+      width: 40px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.25rem;
+      font-size: 0.85rem;
+    }
+    
+    .cart-footer {
+      border-top: 2px solid var(--border);
+      padding-top: var(--spacing-md);
+    }
+    
+    .cart-total {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: var(--spacing-sm);
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .btn-checkout {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 44px;
+    }
+    
+    .btn-checkout:active {
+      background: #229954;
+      transform: scale(0.98);
+    }
+    
+    /* ===== OVERLAY (Backdrop do Modal/Carrinho) ===== */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 120;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    
+    .overlay.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    
+    /* ===== RESPONSIVIDADE EXTRA ===== */
+    @media (max-width: 480px) {
+      main {
+        padding: calc(var(--navbar-height) + 1rem) 0.5rem 1rem;
+      }
+      
+      .grid {
+        gap: 0.5rem;
+      }
+      
+      .card img {
+        height: 100px;
+      }
+      
+      .search-container input {
+        font-size: 16px; /* Previne zoom em iOS */
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== HTML ===== -->
+  
+  <script src="catalogo.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/babel-standalone@6.26.0/babel.min.js"></script>
+
+  <!-- Navbar com Filtros -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <h1>🛍️ marktplace</h1>
+      <div class="filters" id="filters-root"></div>
+    </div>
+    <div>
+      <button id="cart-toggle" class="cart-btn" aria-label="Abrir carrinho">🛒 Carrinho (0)</button>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main>
+    <div id="root"></div>
+  </main>
+
+  <!-- Overlay para Modal/Carrinho -->
+  <div id="overlay" class="overlay"></div>
+
+  <!-- Carrinho Deslizante -->
+  <div id="cart-panel" class="cart">
+    <div class="cart-header">
+      <h3>Carrinho de Compras</h3>
+      <button class="close-btn" id="close-cart" aria-label="Fechar carrinho">✕</button>
+    </div>
+    <div id="cart-items" class="cart-items">
+      <p style="color: var(--muted); text-align: center; padding: 2rem 1rem;">Seu carrinho está vazio</p>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="cart-total">R$ 0.00</span>
+      </div>
+      <button class="btn-checkout" id="checkout-btn" aria-label="Finalizar compra">
+        Finalizar Compra
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de Detalhes do Produto -->
+  <div id="modal" class="modal">
+    <div class="modal-content" role="dialog" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Detalhes do Produto</h2>
+        <button class="close-btn" id="modal-close" aria-label="Fechar modal">✕</button>
+      </div>
+      <img id="modal-image" class="modal-image" alt="Imagem do produto">
+      <div id="modal-info"></div>
+    </div>
+  </div>
+
+  <!-- ===== JAVASCRIPT REACT ===== -->
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+
+    function App() {
+      const [cat, setCat] = useState('Todos');
+      const [query, setQuery] = useState('');
+      const [cart, setCart] = useState([]);
+      const [selected, setSelected] = useState(null);
+
+      const products = window.produtos || [];
+
+      const categories = useMemo(() => {
+        if (!products.length) return ['Todos'];
+        const set = new Set(products.map(p => p.categoria || 'outros'));
+        return ['Todos', ...Array.from(set)];
+      }, [products]);
+
+      const filtered = useMemo(() => {
+        return products.filter(p => {
+          if (cat !== 'Todos' && (p.categoria || '') !== cat) return false;
+          if (query && !p.nome.toLowerCase().includes(query.toLowerCase())) return false;
+          return true;
+        });
+      }, [cat, query, products]);
+
+      // Atualizar contador do carrinho
+      useEffect(() => {
+        const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const btn = document.getElementById('cart-toggle');
+        if (btn) btn.textContent = `🛒 Carrinho (${total})`;
+      }, [cart]);
+
+      // Atualizar display do carrinho
+      useEffect(() => {
+        const cartItemsDiv = document.getElementById('cart-items');
+        const cartTotalDiv = document.getElementById('cart-total');
+        
+        if (cart.length === 0) {
+          cartItemsDiv.innerHTML = '<p style="color: var(--muted); text-align: center; padding: 2rem 1rem;">Seu carrinho está vazio</p>';
+          cartTotalDiv.textContent = 'R$ 0.00';
+          return;
+        }
+
+        let total = 0;
+        cartItemsDiv.innerHTML = cart.map((item, idx) => {
+          const itemTotal = item.preco * item.quantity;
+          total += itemTotal;
+          return `
+            <div class="cart-item">
+              <img src="${item.imagem}" alt="${item.nome}">
+              <div class="cart-item-info">
+                <h4>${item.nome}</h4>
+                <div class="cart-item-qty">
+                  <button onclick="window.removeQty(${idx})">−</button>
+                  <input type="number" value="${item.quantity}" readonly>
+                  <button onclick="window.addQty(${idx})">+</button>
+                </div>
+                <p style="margin: 0.5rem 0 0; color: var(--success); font-weight: bold;">
+                  R$ ${itemTotal.toFixed(2)}
+                </p>
+                <button onclick="window.removeItem(${idx})" style="background: var(--danger); color: #fff; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem; margin-top: 0.25rem;">
+                  Remover
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        cartTotalDiv.textContent = `R$ ${total.toFixed(2)}`;
+      }, [cart]);
+
+      window.removeQty = (idx) => {
+        if (cart[idx].quantity > 1) {
+          const newCart = [...cart];
+          newCart[idx].quantity--;
+          setCart(newCart);
+        }
+      };
+
+      window.addQty = (idx) => {
+        const newCart = [...cart];
+        newCart[idx].quantity++;
+        setCart(newCart);
+      };
+
+      window.removeItem = (idx) => {
+        setCart(cart.filter((_, i) => i !== idx));
+      };
+
+      const toggleCart = () => {
+        document.getElementById('cart-panel').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('active');
+      };
+
+      const closeCart = () => {
+        document.getElementById('cart-panel').classList.remove('open');
+        document.getElementById('overlay').classList.remove('active');
+      };
+
+      const addToCart = (product) => {
+        const existing = cart.findIndex(item => item.id === product.id);
+        if (existing > -1) {
+          const newCart = [...cart];
+          newCart[existing].quantity++;
+          setCart(newCart);
+        } else {
+          setCart([...cart, { ...product, quantity: 1 }]);
+        }
+        closeCart();
+        alert('Produto adicionado ao carrinho!');
+      };
+
+      useEffect(() => {
+        document.getElementById('cart-toggle').addEventListener('click', toggleCart);
+        document.getElementById('close-cart').addEventListener('click', closeCart);
+        document.getElementById('overlay').addEventListener('click', closeCart);
+
+        return () => {
+          document.getElementById('cart-toggle').removeEventListener('click', toggleCart);
+          document.getElementById('close-cart').removeEventListener('click', closeCart);
+          document.getElementById('overlay').removeEventListener('click', closeCart);
+        };
+      }, []);
+
+      return (
+        <div>
+          {/* Barra de Pesquisa */}
+          <div className="search-container">
+            <input
+              type="search"
+              placeholder="🔍 Buscar produtos..."
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              aria-label="Buscar produtos"
+            />
+          </div>
+
+          {/* Grid de Produtos */}
+          <div className="grid">
+            {filtered.map(product => (
+              <div key={product.id} className="card" onClick={() => setSelected(product)}>
+                <img src={product.imagem} alt={product.nome} loading="lazy" />
+                <div className="info">
+                  <h3>{product.nome}</h3>
+                  <p className="desc">{product.descricao.substring(0, 40)}...</p>
+                  <div className="price">R$ {product.preco.toFixed(2)}</div>
+                </div>
+                <div className="row">
+                  <button className="btn" onClick={e => {
+                    e.stopPropagation();
+                    setSelected(product);
+                  }}>👁️ Ver</button>
+                  <button className="btn btn-primary" onClick={e => {
+                    e.stopPropagation();
+                    addToCart(product);
+                  }}>🛒 Comprar</button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Modal de Detalhes */}
+          {selected && (
+            <ProductModal product={selected} onClose={() => setSelected(null)} onAddToCart={addToCart} />
+          )}
+        </div>
+      );
+    }
+
+    function ProductModal({ product, onClose, onAddToCart }) {
+      useEffect(() => {
+        const modalEl = document.getElementById('modal');
+        const closeBtn = document.getElementById('modal-close');
+        
+        modalEl.classList.add('active');
+        document.getElementById('overlay').classList.add('active');
+
+        const handleClose = () => {
+          modalEl.classList.remove('active');
+          document.getElementById('overlay').classList.remove('active');
+          onClose();
+        };
+
+        closeBtn.addEventListener('click', handleClose);
+        document.getElementById('overlay').addEventListener('click', handleClose);
+
+        return () => {
+          closeBtn.removeEventListener('click', handleClose);
+          document.getElementById('overlay').removeEventListener('click', handleClose);
+        };
+      }, [onClose]);
+
+      return (
+        <div>
+          <img src={product.imagem} alt={product.nome} id="modal-image" />
+          <div id="modal-info">
+            <h3 style={{ margin: '1rem 0 0.5rem', color: 'var(--accent)' }}>{product.nome}</h3>
+            <p style={{ margin: '0.5rem 0', color: 'var(--muted)' }}>Categoria: {product.categoria}</p>
+            <p style={{ margin: '0.5rem 0', lineHeight: '1.5' }}>{product.descricao}</p>
+            <div style={{ margin: '1rem 0', fontSize: '1.3rem', fontWeight: 'bold', color: 'var(--success)' }}>
+              R$ {product.preco.toFixed(2)}
+            </div>
+            {product.precoOriginal && product.precoOriginal > product.preco && (
+              <p style={{ margin: '0.5rem 0', color: 'var(--danger)', textDecoration: 'line-through' }}>
+                R$ {product.precoOriginal.toFixed(2)}
+              </p>
+            )}
+            <button 
+              className="btn btn-primary"
+              style={{ width: '100%', marginTop: '1rem', minHeight: '50px', fontSize: '1rem' }}
+              onClick={() => {
+                onAddToCart(product);
+                onClose();
+              }}
+              aria-label={`Adicionar ${product.nome} ao carrinho`}
+            >
+              ✓ Adicionar ao Carrinho
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    root.render(<App />);
+
+    // Renderizar categorias na navbar
+    function renderFilters() {
+      const products = window.produtos || [];
+      if (!products.length) return;
+
+      const set = new Set(products.map(p => p.categoria || 'outros'));
+      const categories = ['Todos', ...Array.from(set)];
+
+      const filterRoot = document.getElementById('filters-root');
+      filterRoot.innerHTML = categories.map(cat => 
+        `<button class="filter-btn" onclick="window.filterByCategory('${cat}')">${cat}</button>`
+      ).join('');
+
+      // Aplicar classe ativa
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.textContent === 'Todos') btn.classList.add('active');
+      });
+    }
+
+    window.filterByCategory = (category) => {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      // Scroll do navbar para mostrar o botão selecionado
+      event.target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    };
+
+    window.addEventListener('load', renderFilters);
+  </script>
+</body>
+</html>

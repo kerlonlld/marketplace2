@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogo de Produtos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="stylee.css">
+    <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <h1><i class="fas fa-store"></i> marktplace</h1>
+            <ul class="nav-links">
+                <li><a href="#" class="home-link" onclick="mostrarTodos(); return false;"><i class="fas fa-home"></i> Início</a></li>
+                <li><a href="#" onclick="paginaEletronicos(); return false;"><i class="fas fa-mobile-alt"></i> Eletrônicos</a></li>
+                <li><a href="#" onclick="paginaModa(); return false;"><i class="fas fa-tshirt"></i> Moda</a></li>
+                <li><a href="#" onclick="paginaCasa(); return false;"><i class="fas fa-home"></i> Casa</a></li>
+                <li><a href="#" onclick="paginaGames(); return false;"><i class="fas fa-gamepad"></i> Games</a></li>
+                <li><a href="#" onclick="paginaInformatica(); return false;"><i class="fas fa-laptop"></i> Informática</a></li>
+                <li><a href="#" onclick="paginaEsportes(); return false;"><i class="fas fa-dumbbell"></i> Esportes</a></li>
+            </ul>
+            <div class="cart-icon" onclick="toggleCart(); return false;">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cart-count" class="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="products-section">
+            <h2 id="section-title">Todos os Produtos</h2>
+            <div class="products-grid" id="products-grid">
+                <!-- Produtos serão inseridos aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Carrinho Deslizante -->
+    <div id="cartPanel" class="cart-panel">
+        <div class="cart-header">
+            <h3>Carrinho de Compras</h3>
+            <button id="closeCartBtn" class="close-cart">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <p class="empty-cart">Seu carrinho está vazio</p>
+        </div>
+        
+        <!-- Seletor de Produto para Compra -->
+        <div id="productSelector" style="display:none; padding: 1rem; border-top: 2px solid #ecf0f1;">
+            <label style="font-weight: bold; display: block; margin-bottom: 0.5rem;">Selecione um produto para comprar:</label>
+            <select id="productSelectDropdown" style="width: 100%; padding: 0.5rem; border: 1px solid #bdc3c7; border-radius: 4px; margin-bottom: 0.5rem;">
+                <option value="">-- Escolha um produto --</option>
+            </select>
+        </div>
+        
+        <div class="cart-summary">
+            <p>Total: R$ <span id="cart-total">0.00</span></p>
+            <button class="btn-checkout" onclick="openCheckoutModal()">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <!-- Overlay para fechar carrinho -->
+    <div id="cartOverlay" class="cart-overlay"></div>
+
+    <!-- Modal para detalhes do produto -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="document.getElementById('productModal').style.display='none'">&times;</span>
+            <div class="modal-body">
+                <img id="modalImage" src="" alt="Produto">
+                <div class="modal-details">
+                    <h2 id="modalTitle"></h2>
+                    <p id="modalCategory" style="color:#7f8c8d; margin:0.3rem 0;"></p>
+                    <p id="modalOriginalPrice" style="color:#95a5a6; text-decoration:line-through; margin:0.3rem 0;"></p>
+                    <p id="modalDiscount" style="color:#e74c3c; font-weight:bold; margin:0.3rem 0;"></p>
+                    <p id="modalDescription"></p>
+                    <p class="price">R$ <span id="modalPrice"></span></p>
+                    
+                    <div class="variations" id="modalVariations">
+                        <!-- Variações do produto serão inseridas aqui -->
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <label>Quantidade:</label>
+                        <input type="number" id="quantityInput" value="1" min="1">
+                    </div>
+                    
+                    <div class="ratings">
+                        <h4>Avaliações:</h4>
+                        <div id="modalRatings">
+                            <!-- Avaliações serão inseridas aqui -->
+                        </div>
+                    </div>
+
+                    <button id="addToCartBtn" class="btn-add-cart">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Compra Rápida -->
+    <div id="quickBuyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="document.getElementById('quickBuyModal').style.display='none'">&times;</span>
+            <div class="modal-body">
+                <img id="quickBuyImage" src="" alt="Produto">
+                <div class="modal-details">
+                    <h2 id="quickBuyTitle"></h2>
+                    <p id="quickBuyDescription"></p>
+                    <p class="price">R$ <span id="quickBuyPrice"></span></p>
+                    
+                    <div class="variations" id="quickBuyVariations">
+                        <!-- Variações do produto serão inseridas aqui -->
+                    </div>
+                    
+                    <div class="quantity-selector">
+                        <label>Quantidade:</label>
+                        <input type="number" id="quickBuyQuantity" value="1" min="1">
+                    </div>
+                    
+                    <div class="ratings">
+                        <h4>Avaliações:</h4>
+                        <div id="quickBuyRatings">
+                            <!-- Avaliações serão inseridas aqui -->
+                        </div>
+                    </div>
+
+                    <button id="finalizeBtn" class="btn-add-cart" style="background-color: #27ae60;">Finalizar Compra</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Checkout (Aba de Compra) -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close" onclick="document.getElementById('checkoutModal').style.display='none'">&times;</span>
+            <div id="checkoutContent" style="width: 100%; padding: 1rem;">
+                <!-- Conteúdo do checkout será inserido aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script src="catalogo.js"></script>
+    <script>
+        let cart = [];
+        let currentProduct = null;
+
+        // Toggle do carrinho
+        function toggleCart() {
+            const cartPanel = document.getElementById('cartPanel');
+            const cartOverlay = document.getElementById('cartOverlay');
+            cartPanel.classList.toggle('open');
+            cartOverlay.classList.toggle('open');
+        }
+
+        // Fechar carrinho
+        function closeCart() {
+            const cartPanel = document.getElementById('cartPanel');
+            const cartOverlay = document.getElementById('cartOverlay');
+            cartPanel.classList.remove('open');
+            cartOverlay.classList.remove('open');
+        }
+
+        // Eventos para fechar carrinho
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+            document.getElementById('cartOverlay').addEventListener('click', closeCart);
+        });
+
+        // Função para exibir produtos filtrados
+        function displayProducts(categoryFilter = null) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            let filteredProducts = produtos;
+            if (categoryFilter) {
+                filteredProducts = produtos.filter(p => p.categoria.toLowerCase() === categoryFilter.toLowerCase());
+                document.getElementById('section-title').textContent = categoryFilter.charAt(0).toUpperCase() + categoryFilter.slice(1);
+            } else {
+                document.getElementById('section-title').textContent = 'Todos os Produtos';
+            }
+
+            filteredProducts.forEach(product => {
+                const discount = product.desconto ? `-${product.desconto}%` : '';
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image">
+                        <img src="${product.imagem}" alt="${product.nome}">
+                        ${discount ? `<span class="discount-badge">${discount}</span>` : ''}
+                    </div>
+                    <div class="product-info">
+                        <h3>${product.nome}</h3>
+                        <p class="description">${product.descricao}</p>
+                        <div class="price-section">
+                            <span class="original-price">R$ ${product.precoOriginal.toFixed(2)}</span>
+                            <span class="current-price">R$ ${product.preco.toFixed(2)}</span>
+                        </div>
+                        <div class="product-buttons">
+                            <button class="btn-cart" onclick="openAddToCartModal(${product.id})">
+                                <i class="fas fa-shopping-cart"></i> Carrinho
+                            </button>
+                            <button class="btn-buy" onclick="openQuickBuyModal(${product.id})">
+                                <i class="fas fa-check"></i> Comprar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                // abrir modal ao clicar no card (exceto nos botões)
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('.product-buttons') || e.target.tagName === 'BUTTON') return;
+                    openProductModal(product.id);
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        
+
+        // Funções de filtro por categoria
+        function setHomePadding(active) {
+            const section = document.querySelector('.products-section');
+            if (!section) return;
+            if (active) section.classList.add('home-padding');
+            else section.classList.remove('home-padding');
+        }
+
+        function mostrarTodos() {
+            // Início: recebe o espaçamento grande
+            setHomePadding(true);
+            displayProducts();
+        }
+
+        function paginaEletronicos() {
+            // Eletrônicos: padding padrão (pequeno)
+            setHomePadding(false);
+            displayProducts('eletronicos');
+        }
+
+        function paginaModa() {
+            setHomePadding(false);
+            displayProducts('moda');
+        }
+
+        function paginaCasa() {
+            setHomePadding(false);
+            displayProducts('casa');
+        }
+
+        function paginaGames() {
+            setHomePadding(false);
+            displayProducts('gamer');
+        }
+
+        function paginaInformatica() {
+            setHomePadding(false);
+            displayProducts('informatica');
+        }
+
+        function paginaEsportes() {
+            setHomePadding(false);
+            displayProducts('esportes');
+        }
+
+        // Funções do Modal
+        function openProductModal(productId) {
+            currentProduct = produtos.find(p => p.id === productId);
+            const modal = document.getElementById('productModal');
+            
+            document.getElementById('modalImage').src = currentProduct.imagem;
+            document.getElementById('modalTitle').textContent = currentProduct.nome;
+            document.getElementById('modalDescription').textContent = currentProduct.descricao;
+            document.getElementById('modalPrice').textContent = currentProduct.preco.toFixed(2);
+            document.getElementById('quantityInput').value = 1;
+
+            // Adicionar variações
+            const variationsDiv = document.getElementById('modalVariations');
+            variationsDiv.innerHTML = '';
+            
+            if (variedades[currentProduct.id]) {
+                variedades[currentProduct.id].forEach(variety => {
+                    const varDiv = document.createElement('div');
+                    varDiv.className = 'variation-group';
+                    varDiv.innerHTML = `
+                        <label>${variety.nome}:</label>
+                        <select>
+                            ${variety.opcoes.map(opcao => `<option>${opcao}</option>`).join('')}
+                        </select>
+                    `;
+                    variationsDiv.appendChild(varDiv);
+                });
+            }
+
+            // Adicionar avaliações
+            const ratingsDiv = document.getElementById('modalRatings');
+            ratingsDiv.innerHTML = '';
+            
+            currentProduct.avaliacoes.forEach(avaliacao => {
+                const ratingDiv = document.createElement('div');
+                ratingDiv.className = 'rating-item';
+                const stars = '⭐'.repeat(avaliacao.nota);
+                ratingDiv.innerHTML = `
+                    <p><strong>${avaliacao.usuario}</strong> - ${stars}</p>
+                    <p>"${avaliacao.comentario}"</p>
+                `;
+                ratingsDiv.appendChild(ratingDiv);
+            });
+
+            modal.style.display = 'block';
+            // fill additional fields
+            document.getElementById('modalCategory').textContent = 'Categoria: ' + currentProduct.categoria;
+            document.getElementById('modalOriginalPrice').textContent = currentProduct.precoOriginal ? 'R$ ' + currentProduct.precoOriginal.toFixed(2) : '';
+            document.getElementById('modalDiscount').textContent = currentProduct.desconto ? 'Desconto: ' + currentProduct.desconto + '%' : '';
+        }
+
+        // Modal para Adicionar ao Carrinho
+        function openAddToCartModal(productId) {
+            currentProduct = produtos.find(p => p.id === productId);
+            const modal = document.getElementById('productModal');
+            
+            document.getElementById('modalImage').src = currentProduct.imagem;
+            document.getElementById('modalTitle').textContent = currentProduct.nome;
+            document.getElementById('modalDescription').textContent = currentProduct.descricao;
+            document.getElementById('modalPrice').textContent = currentProduct.preco.toFixed(2);
+            document.getElementById('quantityInput').value = 1;
+
+            // Adicionar variações
+            const variationsDiv = document.getElementById('modalVariations');
+            variationsDiv.innerHTML = '';
+            
+            if (variedades[currentProduct.id]) {
+                variedades[currentProduct.id].forEach(variety => {
+                    const varDiv = document.createElement('div');
+                    varDiv.className = 'variation-group';
+                    varDiv.innerHTML = `
+                        <label>${variety.nome}:</label>
+                        <select>
+                            ${variety.opcoes.map(opcao => `<option>${opcao}</option>`).join('')}
+                        </select>
+                    `;
+                    variationsDiv.appendChild(varDiv);
+                });
+            }
+
+            // Adicionar avaliações
+            const ratingsDiv = document.getElementById('modalRatings');
+            ratingsDiv.innerHTML = '';
+            
+            currentProduct.avaliacoes.forEach(avaliacao => {
+                const ratingDiv = document.createElement('div');
+                ratingDiv.className = 'rating-item';
+                const stars = '⭐'.repeat(avaliacao.nota);
+                ratingDiv.innerHTML = `
+                    <p><strong>${avaliacao.usuario}</strong> - ${stars}</p>
+                    <p>"${avaliacao.comentario}"</p>
+                `;
+                ratingsDiv.appendChild(ratingDiv);
+            });
+
+            modal.style.display = 'block';
+            // fill additional fields for add-to-cart modal too
+            document.getElementById('modalCategory').textContent = 'Categoria: ' + currentProduct.categoria;
+            document.getElementById('modalOriginalPrice').textContent = currentProduct.precoOriginal ? 'R$ ' + currentProduct.precoOriginal.toFixed(2) : '';
+            document.getElementById('modalDiscount').textContent = currentProduct.desconto ? 'Desconto: ' + currentProduct.desconto + '%' : '';
+        }
+
+        // Modal para Compra Rápida
+        function openQuickBuyModal(productId) {
+            currentProduct = produtos.find(p => p.id === productId);
+            const modal = document.getElementById('quickBuyModal');
+            
+            document.getElementById('quickBuyImage').src = currentProduct.imagem;
+            document.getElementById('quickBuyTitle').textContent = currentProduct.nome;
+            document.getElementById('quickBuyDescription').textContent = currentProduct.descricao;
+            document.getElementById('quickBuyPrice').textContent = currentProduct.preco.toFixed(2);
+            document.getElementById('quickBuyQuantity').value = 1;
+
+            // Adicionar variações
+            const variationsDiv = document.getElementById('quickBuyVariations');
+            variationsDiv.innerHTML = '';
+            
+            if (variedades[currentProduct.id]) {
+                variedades[currentProduct.id].forEach(variety => {
+                    const varDiv = document.createElement('div');
+                    varDiv.className = 'variation-group';
+                    varDiv.innerHTML = `
+                        <label>${variety.nome}:</label>
+                        <select>
+                            ${variety.opcoes.map(opcao => `<option>${opcao}</option>`).join('')}
+                        </select>
+                    `;
+                    variationsDiv.appendChild(varDiv);
+                });
+            }
+
+            // Adicionar avaliações
+            const ratingsDiv = document.getElementById('quickBuyRatings');
+            ratingsDiv.innerHTML = '';
+            
+            currentProduct.avaliacoes.forEach(avaliacao => {
+                const ratingDiv = document.createElement('div');
+                ratingDiv.className = 'rating-item';
+                const stars = '⭐'.repeat(avaliacao.nota);
+                ratingDiv.innerHTML = `
+                    <p><strong>${avaliacao.usuario}</strong> - ${stars}</p>
+                    <p>"${avaliacao.comentario}"</p>
+                `;
+                ratingsDiv.appendChild(ratingDiv);
+            });
+
+            modal.style.display = 'block';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            const quickModal = document.getElementById('quickBuyModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+            if (event.target === quickModal) {
+                quickModal.style.display = 'none';
+            }
+        }
+
+        // Adicionar ao carrinho
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('addToCartBtn').addEventListener('click', function() {
+                const quantity = parseInt(document.getElementById('quantityInput').value);
+                const selectedOptions = {};
+
+                // Coletar opções selecionadas
+                document.querySelectorAll('#modalVariations .variation-group select').forEach((select, index) => {
+                    const label = select.parentElement.querySelector('label').textContent.replace(':', '');
+                    selectedOptions[label] = select.value;
+                });
+
+                const cartItem = {
+                    id: currentProduct.id,
+                    name: currentProduct.nome,
+                    price: currentProduct.preco,
+                    quantity: quantity,
+                    image: currentProduct.imagem,
+                    options: selectedOptions
+                };
+
+                // Verificar se já existe no carrinho
+                const existingItem = cart.find(item => 
+                    item.id === cartItem.id && 
+                    JSON.stringify(item.options) === JSON.stringify(cartItem.options)
+                );
+
+                if (existingItem) {
+                    existingItem.quantity += quantity;
+                } else {
+                    cart.push(cartItem);
+                }
+
+                updateCart();
+                document.getElementById('productModal').style.display = 'none';
+                alert('Produto adicionado ao carrinho!');
+                toggleCart();
+            });
+
+            // Botão Finalizar Compra
+            document.getElementById('finalizeBtn').addEventListener('click', function() {
+                const quantity = parseInt(document.getElementById('quickBuyQuantity').value);
+                const selectedOptions = {};
+
+                // Coletar opções selecionadas
+                document.querySelectorAll('#quickBuyVariations .variation-group select').forEach((select, index) => {
+                    const label = select.parentElement.querySelector('label').textContent.replace(':', '');
+                    selectedOptions[label] = select.value;
+                });
+
+                const total = currentProduct.preco * quantity;
+
+                // Montar resumo de compra
+                const optionsText = Object.entries(selectedOptions)
+                    .map(([key, value]) => `${key}: ${value}`)
+                    .join('\n');
+
+                const resumo = `
+RESUMO DA COMPRA
+================
+Produto: ${currentProduct.nome}
+Quantidade: ${quantity}
+Preço unitário: R$ ${currentProduct.preco.toFixed(2)}
+${optionsText ? `Opções:\n${optionsText}\n` : ''}
+Total: R$ ${total.toFixed(2)}
+
+Obrigado pela sua compra!
+                `;
+
+                alert(resumo);
+                document.getElementById('quickBuyModal').style.display = 'none';
+            });
+        });
+
+        function updateCart() {
+            const cartItemsDiv = document.getElementById('cart-items');
+            const cartCountSpan = document.getElementById('cart-count');
+            const productSelector = document.getElementById('productSelector');
+            const productSelectDropdown = document.getElementById('productSelectDropdown');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p class="empty-cart">Seu carrinho está vazio</p>';
+                productSelector.style.display = 'none';
+                cartCountSpan.textContent = '0';
+                document.getElementById('cart-total').textContent = '0.00';
+                return;
+            }
+
+            cartCountSpan.textContent = cart.length;
+            cartItemsDiv.innerHTML = '';
+            let total = 0;
+
+            // Atualizar seletor de produtos
+            productSelectDropdown.innerHTML = '<option value="">-- Escolha um produto --</option>';
+            cart.forEach((item, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${item.name} - R$ ${item.price.toFixed(2)}`;
+                productSelectDropdown.appendChild(option);
+            });
+            productSelector.style.display = 'block';
+
+            cart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const optionsText = Object.entries(item.options)
+                    .map(([key, value]) => `${key}: ${value}`)
+                    .join(' | ');
+
+                const cartItemDiv = document.createElement('div');
+                cartItemDiv.className = 'cart-item';
+                cartItemDiv.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="item-details">
+                        <h4>${item.name}</h4>
+                        ${optionsText ? `<p class="options">${optionsText}</p>` : ''}
+                        <p>R$ ${item.price.toFixed(2)} x ${item.quantity}</p>
+                    </div>
+                    <div class="item-total">
+                        <p>R$ ${itemTotal.toFixed(2)}</p>
+                        <button onclick="removeFromCart(${index})" class="btn-remove">Remover</button>
+                    </div>
+                `;
+                cartItemsDiv.appendChild(cartItemDiv);
+            });
+
+            document.getElementById('cart-total').textContent = total.toFixed(2);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // Função para abrir modal de checkout
+        function openCheckoutModal() {
+            const selectedIndex = document.getElementById('productSelectDropdown').value;
+            
+            if (selectedIndex === '') {
+                alert('Por favor, selecione um produto para comprar');
+                return;
+            }
+
+            const item = cart[selectedIndex];
+            const product = produtos.find(p => p.id === item.id);
+            
+            // Calcular total
+            const itemTotal = item.price * item.quantity;
+
+            // Montar resumo de compra
+            const optionsText = Object.entries(item.options)
+                .map(([key, value]) => `<p><strong>${key}:</strong> ${value}</p>`)
+                .join('');
+
+            const checkoutHTML = `
+                <div style="text-align: center;">
+                    <h2 style="color: #2c3e50; margin-bottom: 1.5rem;">Resumo da Compra</h2>
+                    <img src="${item.image}" alt="${item.name}" style="width: 150px; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 1rem;">
+                </div>
+
+                <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <h3 style="color: #2c3e50; margin-bottom: 1rem;">${item.name}</h3>
+                    <p style="color: #7f8c8d; margin-bottom: 1rem;">${product.descricao}</p>
+                    
+                    ${optionsText ? `
+                        <div style="margin-bottom: 1rem; padding: 1rem; background: white; border-radius: 4px;">
+                            <h4 style="color: #2c3e50; margin-bottom: 0.5rem;">Opções Selecionadas:</h4>
+                            ${optionsText}
+                        </div>
+                    ` : ''}
+
+                    <div style="border-top: 2px solid #ecf0f1; padding-top: 1rem; margin-top: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Preço Unitário:</span>
+                            <strong>R$ ${item.price.toFixed(2)}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Quantidade:</span>
+                            <strong>${item.quantity}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 1.3rem; color: #27ae60; font-weight: bold;">
+                            <span>Total:</span>
+                            <span>R$ ${itemTotal.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button style="padding: 0.8rem; background-color: #95a5a6; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="document.getElementById('checkoutModal').style.display='none'">
+                        Cancelar
+                    </button>
+                    <button style="padding: 0.8rem; background-color: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="completePurchase(${selectedIndex})">
+                        Confirmar Compra
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('checkoutContent').innerHTML = checkoutHTML;
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        // Função para completar a compra
+        function completePurchase(index) {
+            const item = cart[index];
+            const itemTotal = item.price * item.quantity;
+
+            alert(`
+✅ COMPRA REALIZADA COM SUCESSO!
+
+Produto: ${item.name}
+Quantidade: ${item.quantity}
+Valor Total: R$ ${itemTotal.toFixed(2)}
+
+Número de Pedido: #${Math.random().toString(36).substr(2, 9).toUpperCase()}
+
+Obrigado pela sua compra!
+            `);
+
+            // Remover do carrinho
+            removeFromCart(index);
+            document.getElementById('checkoutModal').style.display = 'none';
+            closeCart();
+        }
+
+        // Inicializar ao carregar a página (mostra a aba Início por padrão)
+        window.addEventListener('load', function() {
+            mostrarTodos();
+        });
+    </script>
+</body>
+</html>
