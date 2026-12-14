@@ -205,3 +205,16 @@
 .conteiner.active  .toggle-right{
     transform: translateX(200%);
 }
+
+.demo-warning{
+    max-width: 290px;
+    margin: 0.6rem 0 0;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #d6a43b;
+    border-radius: 8px;
+    background: #fff3cd;
+    color: #594208;
+    font-size: 0.72rem !important;
+    line-height: 1.4;
+    text-align: center;
+}
